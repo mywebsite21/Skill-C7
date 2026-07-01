@@ -133,21 +133,14 @@ color: white;
 border-color: transparent;
 box-shadow: 0 4px 12px var(--accent-like-glow);
 }
-.like-btn.liked i {
-animation: heartPop 0.4s ease;
-}
+.like-btn.liked i { animation: heartPop 0.4s ease; }
 @keyframes heartPop {
 0% { transform: scale(1); }
 30% { transform: scale(1.4); }
 60% { transform: scale(0.9); }
 100% { transform: scale(1); }
 }
-.like-btn-large {
-padding: 12px 24px;
-font-size: 14px;
-border-radius: 14px;
-gap: 8px;
-}
+.like-btn-large { padding: 12px 24px; font-size: 14px; border-radius: 14px; gap: 8px; }
 .like-btn-large i { font-size: 18px; }
 
 @keyframes floatHeart {
@@ -155,12 +148,12 @@ gap: 8px;
 100% { opacity: 0; transform: translateY(-60px) scale(0.5); }
 }
 .floating-heart {
-position: absolute;
+position: fixed;
 pointer-events: none;
-font-size: 16px;
+font-size: 20px;
 color: var(--accent-like);
 animation: floatHeart 0.8s ease-out forwards;
-z-index: 999;
+z-index: 9999;
 }
 
 .input-group { width: 100%; margin-bottom: 18px; }
@@ -361,13 +354,14 @@ left: 8px;
 z-index: 15;
 }
 .project-like-overlay .like-btn {
-background: rgba(0,0,0,0.8);
+background: rgba(0,0,0,0.85);
 backdrop-filter: blur(10px);
-border: 1px solid rgba(255,255,255,0.15);
+border: 1px solid rgba(255,255,255,0.2);
 color: white;
 padding: 6px 12px;
 font-size: 11px;
 border-radius: 20px;
+cursor: pointer;
 }
 .project-like-overlay .like-btn.liked {
 background: var(--gradient-like);
@@ -427,11 +421,7 @@ border-radius: 14px;
 margin-bottom: 20px;
 border: 1px solid var(--border-color);
 }
-.modal-like-info {
-display: flex;
-align-items: center;
-gap: 10px;
-}
+.modal-like-info { display: flex; align-items: center; gap: 10px; }
 .modal-like-count {
 font-size: 20px;
 font-weight: 800;
@@ -837,7 +827,7 @@ letter-spacing: 0.5px;
 <div class="modal-like-label">Likes</div>
 </div>
 </div>
-<button type="button" class="like-btn like-btn-large" id="modalLikeBtn" onclick="event.stopPropagation(); toggleLikeFromModal()">
+<button type="button" class="like-btn like-btn-large" id="modalLikeBtn" onclick="toggleLikeFromModal()">
 <i class="far fa-heart"></i> <span>Like</span>
 </button>
 </div>
@@ -885,7 +875,7 @@ letter-spacing: 0.5px;
 </div>
 
 <script>
-// ============ FIREBASE CONFIG (Obfuscated) ============
+// ============ FIREBASE CONFIG ============
 const _0x = ['AIzaSyCGGT-PeZHKhso99DMbyFMHZLarpX6WrzE','skill-7c.firebaseapp.com','skill-7c','skill-7c.firebasestorage.app','126420846801','1:126420846801:web:7a976d87b429cf97c79df0','G-8LR5SHBW27'];
 const firebaseConfig = {
 apiKey: _0x[0],
@@ -900,17 +890,14 @@ firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-// ============ ADMIN CONFIG ============
 const ADMIN_EMAIL = 'pinakchakraborty626@gmail.com';
 
-// ============ STORAGE CONFIG ============
 const STORAGE_CONFIG = {
 endpoint: "https://api.service.example.com/v1/upload",
 preset: "portfolio_uploads",
 identifier: "dgwxejpmq"
 };
 
-// ============ STATE ============
 let currentUser = null;
 let currentUserData = null;
 let selectedImages = [];
@@ -960,6 +947,50 @@ setupPublicListeners();
 handleURLRouting();
 });
 
+// ============ 🔥 FIXED URL ROUTING (Hash-based for GitHub Pages) ============
+function handleURLRouting() {
+// Check hash first (works on GitHub Pages)
+const hash = window.location.hash;
+if (hash && hash.startsWith('#u/')) {
+const customUrl = hash.substring(3);
+if (customUrl) {
+loadFreelancerByCustomUrl(customUrl);
+return;
+}
+}
+
+// Fallback to query params
+const urlParams = new URLSearchParams(window.location.search);
+const customUrl = urlParams.get('u');
+if (customUrl) {
+loadFreelancerByCustomUrl(customUrl);
+}
+}
+
+async function loadFreelancerByCustomUrl(customUrl) {
+try {
+showLoading();
+const snapshot = await db.collection('users')
+.where('customUrl', '==', customUrl)
+.where('status', '==', 'approved')
+.limit(1)
+.get();
+
+if (!snapshot.empty) {
+const doc = snapshot.docs[0];
+viewFreelancerProfile(doc.id, doc.data());
+} else {
+showToast('Profile not found', 'error');
+navigateTo('homeScreen');
+}
+} catch (error) {
+console.error('Error loading profile:', error);
+showToast('Error loading profile: ' + error.message, 'error');
+} finally {
+hideLoading();
+}
+}
+
 // ============ PUBLIC LISTENERS ============
 function setupPublicListeners() {
 if (publicListenersActive) return;
@@ -997,7 +1028,6 @@ console.error('Projects listener error:', error);
 publicListenersActive = true;
 }
 
-// ============ RECALCULATE STATS ============
 function recalculateStats() {
 const projectCountMap = {};
 const likesCountMap = {};
@@ -1009,15 +1039,9 @@ likesCountMap[p.freelancerId] = (likesCountMap[p.freelancerId] || 0) + (p.likes 
 }
 });
 
-let changed = false;
 allFreelancers.forEach(f => {
-const newProjectCount = projectCountMap[f.id] || 0;
-const newTotalLikes = likesCountMap[f.id] || 0;
-if (f.projectCount !== newProjectCount || f.totalLikes !== newTotalLikes) {
-f.projectCount = newProjectCount;
-f.totalLikes = newTotalLikes;
-changed = true;
-}
+f.projectCount = projectCountMap[f.id] || 0;
+f.totalLikes = likesCountMap[f.id] || 0;
 });
 
 allFreelancers.sort((a, b) => {
@@ -1033,7 +1057,6 @@ loadFreelancerProjects(currentViewFreelancer.id);
 }
 }
 
-// ============ AUTH STATE ============
 auth.onAuthStateChanged(async (user) => {
 if (user) {
 currentUser = user;
@@ -1051,7 +1074,6 @@ navigateTo('homeScreen');
 }
 });
 
-// ============ USER DATA LISTENER ============
 async function setupUserDataListener(uid) {
 cleanupUserDataListener();
 
@@ -1079,14 +1101,11 @@ await db.collection('users').doc(uid).set(adminData);
 showToast('Admin account initialized', 'success');
 } catch (error) {
 console.error('Error creating admin document:', error);
-showToast('Error initializing admin account', 'error');
 return;
 }
 } else {
 setTimeout(() => {
-if (currentUser) {
-setupUserDataListener(uid);
-}
+if (currentUser) setupUserDataListener(uid);
 }, 1000);
 return;
 }
@@ -1133,37 +1152,6 @@ loadFreelancerProjects(currentViewFreelancer.id);
 }
 }
 
-// ============ URL ROUTING ============
-function handleURLRouting() {
-const hash = window.location.hash;
-const hashMatch = hash.match(/#u\/(.+)/);
-if (hashMatch) { loadFreelancerByCustomUrl(hashMatch[1]); return; }
-const urlParams = new URLSearchParams(window.location.search);
-const customUrl = urlParams.get('u');
-if (customUrl) { loadFreelancerByCustomUrl(customUrl); }
-}
-
-async function loadFreelancerByCustomUrl(customUrl) {
-try {
-const snapshot = await db.collection('users')
-.where('customUrl', '==', customUrl)
-.where('status', '==', 'approved')
-.limit(1)
-.get();
-if (!snapshot.empty) {
-const doc = snapshot.docs[0];
-viewFreelancerProfile(doc.id, doc.data());
-} else {
-showToast('Profile not found', 'error');
-navigateTo('homeScreen');
-}
-} catch (error) {
-console.error('Error loading profile:', error);
-showToast('Error loading profile', 'error');
-}
-}
-
-// ============ NAVIGATION ============
 function navigateTo(screenId) {
 document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
 document.querySelectorAll('.auth-container').forEach(s => s.classList.add('hidden'));
@@ -1206,7 +1194,6 @@ if (item.dataset.screen === screenId) { item.classList.add('active'); }
 });
 }
 
-// ============ AUTH FUNCTIONS ============
 document.getElementById('loginForm').addEventListener('submit', async function(e) {
 e.preventDefault();
 showLoading();
@@ -1313,7 +1300,6 @@ reader.readAsDataURL(file);
 }
 }
 
-// ============ FORGOT PASSWORD ============
 function showForgotPassword() { document.getElementById('forgotPasswordModal').classList.add('active'); }
 function closeForgotPassword() { document.getElementById('forgotPasswordModal').classList.remove('active'); }
 async function resetPassword() {
@@ -1334,7 +1320,6 @@ await auth.signOut();
 showToast('Logged out successfully', 'success');
 }
 
-// ============ FILE UPLOAD ============
 function handleFileSelect(event) {
 const files = Array.from(event.target.files);
 const remaining = 2 - selectedImages.length;
@@ -1450,7 +1435,10 @@ hideLoading();
 // ============ 🔥 FIXED LIKE SYSTEM ============
 async function toggleLike(projectId) {
 const project = allProjects.find(p => p.id === projectId);
-if (!project) return;
+if (!project) {
+console.error('Project not found:', projectId);
+return;
+}
 
 const liked = isProjectLiked(projectId);
 const newLikeCount = liked ? Math.max(0, (project.likes || 0) - 1) : (project.likes || 0) + 1;
@@ -1487,12 +1475,11 @@ console.error('Error updating likes:', error);
 project.likes = liked ? (project.likes || 0) + 1 : Math.max(0, (project.likes || 0) - 1);
 setProjectLiked(projectId, liked);
 updateLikeUI(projectId, project.likes, liked);
-showToast('Failed to update like', 'error');
+showToast('Failed to update like: ' + error.message, 'error');
 }
 }
 
 function updateLikeUI(projectId, likeCount, isLiked) {
-// Update all like buttons for this project
 const allButtons = document.querySelectorAll(`[data-project-like="${projectId}"]`);
 allButtons.forEach(btn => {
 if (isLiked) {
@@ -1503,7 +1490,6 @@ btn.classList.remove('liked');
 btn.innerHTML = `<i class="${isLiked ? 'fas' : 'far'} fa-heart"></i> <span>${likeCount}</span>`;
 });
 
-// Update modal if this is the current project
 if (currentModalProjectId === projectId) {
 const modalLikeBtn = document.getElementById('modalLikeBtn');
 const modalLikeCount = document.getElementById('modalLikeCount');
@@ -1542,12 +1528,10 @@ heart.className = 'floating-heart';
 heart.innerHTML = '<i class="fas fa-heart"></i>';
 heart.style.left = x + 'px';
 heart.style.top = y + 'px';
-heart.style.position = 'fixed';
 document.body.appendChild(heart);
 setTimeout(() => heart.remove(), 800);
 }
 
-// ============ RENDER FREELANCERS ============
 function renderFreelancers() {
 const grid = document.getElementById('freelancerGrid');
 if (!grid) return;
@@ -1636,7 +1620,6 @@ currentSearch = document.getElementById('searchInput').value;
 renderFreelancers();
 }
 
-// ============ VIEW FREELANCER PROFILE ============
 async function viewFreelancerProfile(id, data = null) {
 try {
 let freelancer = data;
@@ -1730,7 +1713,6 @@ ${imgCount > 0 ? `<div class="image-counter"><i class="fas fa-images"></i> ${img
 }
 }
 
-// ============ OWN PROFILE ============
 function loadOwnProfile() {
 if (!currentUserData) return;
 const initials = currentUserData.name.split(' ').map(n => n[0]).join('').substring(0, 2);
@@ -1813,7 +1795,6 @@ ${imgCount > 0 ? `<div class="image-counter">${statusIcon} ${imgCount}/2</div>` 
 }
 }
 
-// ============ PROJECT MODAL ============
 function openProjectModal(projectId, authorId) {
 const project = allProjects.find(p => p.id === projectId);
 if (!project) { showToast('Project not found', 'error'); return; }
@@ -1908,11 +1889,11 @@ document.body.style.overflow = '';
 currentModalProjectId = null;
 }
 
-// ============ SHARE ============
+// ============ 🔥 FIXED SHARE (Hash-based URLs) ============
 function shareOwnProfile() {
 if (!currentUserData) return;
 const baseUrl = window.location.origin + window.location.pathname;
-currentShareUrl = `${baseUrl}?u=${currentUserData.customUrl}`;
+currentShareUrl = `${baseUrl}#u/${currentUserData.customUrl}`;
 document.getElementById('shareUrlText').textContent = currentShareUrl;
 document.getElementById('shareModal').classList.add('active');
 }
@@ -1920,7 +1901,7 @@ document.getElementById('shareModal').classList.add('active');
 function shareCurrentProfile() {
 if (!currentViewFreelancer) return;
 const baseUrl = window.location.origin + window.location.pathname;
-currentShareUrl = `${baseUrl}?u=${currentViewFreelancer.customUrl}`;
+currentShareUrl = `${baseUrl}#u/${currentViewFreelancer.customUrl}`;
 document.getElementById('shareUrlText').textContent = currentShareUrl;
 document.getElementById('shareModal').classList.add('active');
 }
@@ -1957,7 +1938,6 @@ navigator.share({ title: 'Skill 7C Portfolio', text: 'Check out this portfolio',
 } else { copyShareUrl(); }
 }
 
-// ============ UTILS ============
 function getRandomGradient() {
 const gradients = [
 'linear-gradient(135deg, #10B981 0%, #06B6D4 100%)',
