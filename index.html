@@ -420,7 +420,6 @@ letter-spacing: 0.5px;
 .footer-text { color: var(--text-muted); font-size: 12px; margin-bottom: 8px; }
 .footer-brand { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; }
 
-/* Floating WhatsApp Button - Admin Only */
 .floating-whatsapp {
 position: fixed;
 bottom: 100px;
@@ -517,14 +516,14 @@ box-shadow: 0 6px 24px rgba(37, 211, 102, 0.6);
 <div class="phone-input-group">
 <select class="country-code-select" id="countryCode" required>
 <option value="+880">🇧🇩 +880</option>
-<option value="+91">🇳 +91</option>
+<option value="+91">🇮 +91</option>
 <option value="+1">🇺🇸 +1</option>
-<option value="+44">🇧 +44</option>
+<option value="+44">🇬🇧 +44</option>
 <option value="+61">🇦🇺 +61</option>
-<option value="+81">🇯🇵 +81</option>
-<option value="+86">🇨 +86</option>
+<option value="+81">🇵 +81</option>
+<option value="+86">🇨🇳 +86</option>
 <option value="+971">🇦🇪 +971</option>
-<option value="+966">🇸🇦 +966</option>
+<option value="+966">🇦 +966</option>
 <option value="+60">🇲🇾 +60</option>
 <option value="+65">🇸🇬 +65</option>
 <option value="+92">🇰 +92</option>
@@ -928,13 +927,12 @@ setupPublicListeners();
 handleURLRouting();
 });
 
-// ============ 🔥 FIXED: Custom URL Loading (Client-side filtering) ============
+// ============ 🔥 FIXED: Custom URL Loading ============
 async function loadFreelancerByCustomUrl(customUrl) {
 try {
 showLoading();
 console.log('Loading profile for customUrl:', customUrl);
 
-// Get all approved users (single query - no compound index needed)
 const snapshot = await db.collection('users')
 .where('status', '==', 'approved')
 .get();
@@ -944,7 +942,6 @@ let foundId = null;
 
 snapshot.forEach(doc => {
 const data = doc.data();
-// Filter by customUrl and role in JavaScript
 if (data.customUrl === customUrl && data.role === 'freelancer') {
 foundUser = data;
 foundId = doc.id;
@@ -968,19 +965,17 @@ hideLoading();
 }
 }
 
-// ============ 🔥 FIXED: URL Routing for GitHub Pages ============
+// ============ 🔥 FIXED: URL Routing ============
 function handleURLRouting() {
-// Check hash URL first (works on GitHub Pages)
 const hash = window.location.hash;
 if (hash && hash.startsWith('#u/')) {
-const customUrl = hash.substring(3); // Remove '#u/'
+const customUrl = hash.substring(3);
 if (customUrl) {
 loadFreelancerByCustomUrl(customUrl);
 return;
 }
 }
 
-// Check query parameter (fallback)
 const urlParams = new URLSearchParams(window.location.search);
 const customUrl = urlParams.get('u');
 if (customUrl) {
@@ -998,7 +993,6 @@ unsubscribeFreelancers = db.collection('users')
 const freelancerMap = {};
 snapshot.forEach(doc => {
 const data = doc.data();
-// Only include freelancers (not admin)
 if (data.role === 'freelancer') {
 freelancerMap[doc.id] = { id: doc.id, ...data };
 freelancerMap[doc.id].projectCount = 0;
@@ -1210,14 +1204,19 @@ showToast(msg, 'error');
 } finally { hideLoading(); }
 });
 
+// ============ 🔥 FIXED: SIGNUP FORM ============
 document.getElementById('signupForm').addEventListener('submit', async function(e) {
 e.preventDefault();
+
 const profilePicPreview = document.getElementById('profilePicPreview');
 if (!profilePicPreview.src || profilePicPreview.style.display === 'none' || profilePicPreview.src === window.location.href) {
 showToast('Please upload your profile photo', 'error');
 return;
 }
+
 showLoading();
+
+try {
 const name = document.getElementById('signupName').value.trim();
 const title = document.getElementById('signupTitle').value.trim();
 const email = document.getElementById('signupEmail').value.trim();
@@ -1227,59 +1226,82 @@ const address = document.getElementById('signupAddress').value.trim();
 const skills = document.getElementById('signupSkills').value.split(',').map(s => s.trim()).filter(s => s);
 const password = document.getElementById('signupPassword').value;
 const profilePic = profilePicPreview.src;
+
 if (!/^[0-9]{6,15}$/.test(whatsappNumber)) {
-showToast('Please enter a valid phone number (digits only)', 'error');
+showToast('Please enter a valid phone number (6-15 digits)', 'error');
 hideLoading();
 return;
 }
+
 const fullWhatsapp = countryCode + whatsappNumber;
+
 if (skills.length === 0) {
 showToast('Please enter at least one skill', 'error');
 hideLoading();
 return;
 }
 
-try {
-const nameCheck = await db.collection('users').where('name', '==', name).limit(1).get();
-if (!nameCheck.empty) {
-showToast('This name is already taken. Please choose a different name.', 'error');
-hideLoading();
-return;
-}
-
-const whatsappCheck = await db.collection('users').where('whatsapp', '==', fullWhatsapp).limit(1).get();
-if (!whatsappCheck.empty) {
-showToast('This WhatsApp number is already registered.', 'error');
-hideLoading();
-return;
-}
-
+// Create user with email/password
 const userCredential = await auth.createUserWithEmailAndPassword(email, password);
 const uid = userCredential.user.uid;
 
+// Generate custom URL
 let customUrl = name.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase().replace(/-+/g, '-');
-const urlCheck = await db.collection('users').where('customUrl', '==', customUrl).limit(1).get();
+
+// Check if customUrl exists
+const urlCheck = await db.collection('users')
+.where('customUrl', '==', customUrl)
+.limit(1)
+.get();
+
 if (!urlCheck.empty) {
 customUrl = customUrl + '-' + Date.now().toString(36);
 }
 
+// Create user document
 const userData = {
-name: name, title: title, email: email, whatsapp: fullWhatsapp,
-address: address, skills: skills, profilePic: profilePic,
-role: 'freelancer', status: 'pending', customUrl: customUrl,
-totalLikes: 0, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+name: name,
+title: title,
+email: email,
+whatsapp: fullWhatsapp,
+address: address,
+skills: skills,
+profilePic: profilePic,
+role: 'freelancer',
+status: 'pending',
+customUrl: customUrl,
+totalLikes: 0,
+createdAt: firebase.firestore.FieldValue.serverTimestamp()
 };
+
+// Save to Firestore
 await db.collection('users').doc(uid).set(userData);
 
+showToast('Account created! Waiting for admin approval', 'success');
+
+// Setup listener
 await setupUserDataListener(uid);
+
 } catch (error) {
 console.error('Signup error:', error);
 let msg = 'Signup failed';
-if (error.code === 'auth/email-already-in-use') msg = 'Email already registered';
-else if (error.code === 'auth/weak-password') msg = 'Password too weak (min 6 chars)';
-else if (error.code === 'auth/invalid-email') msg = 'Invalid email format';
+
+if (error.code === 'auth/email-already-in-use') {
+msg = 'Email already registered. Please login.';
+} else if (error.code === 'auth/weak-password') {
+msg = 'Password too weak (minimum 6 characters)';
+} else if (error.code === 'auth/invalid-email') {
+msg = 'Invalid email format';
+} else if (error.code === 'permission-denied') {
+msg = 'Permission denied. Please check Firestore rules.';
+} else {
+msg = 'Error: ' + error.message;
+}
+
 showToast(msg, 'error');
-} finally { hideLoading(); }
+} finally {
+hideLoading();
+}
 });
 
 function previewProfilePic(event) {
