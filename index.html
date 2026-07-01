@@ -52,32 +52,6 @@ pointer-events: none; z-index: 0; animation: bgShift 25s ease infinite;
 .logo-text { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 .header-actions { display: flex; gap: 8px; align-items: center; }
 
-.support-header-btn {
-width: 40px; height: 40px; border-radius: 12px;
-background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-color: white; border: none; cursor: pointer;
-display: flex; align-items: center; justify-content: center;
-font-size: 18px; transition: all 0.3s ease;
-box-shadow: 0 4px 16px rgba(37, 211, 102, 0.4);
-position: relative; overflow: hidden;
-text-decoration: none;
-}
-.support-header-btn::before {
-content: ''; position: absolute; inset: 0;
-background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 50%);
-border-radius: 12px;
-}
-.support-header-btn i { position: relative; z-index: 1; }
-.support-header-btn:hover { transform: translateY(-2px) scale(1.05); box-shadow: 0 6px 20px rgba(37, 211, 102, 0.6); }
-.support-header-btn .pulse-ring {
-position: absolute; inset: 0; border-radius: 12px;
-border: 2px solid #25D366; animation: pulseRing 2s ease-out infinite;
-}
-@keyframes pulseRing {
-0% { transform: scale(1); opacity: 1; }
-100% { transform: scale(1.5); opacity: 0; }
-}
-
 .logout-btn {
 width: 40px; height: 40px; border-radius: 12px;
 border: 1px solid rgba(239, 68, 68, 0.3);
@@ -197,43 +171,6 @@ select.input-field { appearance: none; background-image: url("data:image/svg+xml
 .home-hero h1 { font-size: 30px; font-weight: 800; margin-bottom: 12px; line-height: 1.2; letter-spacing: -1px; position: relative; z-index: 1; }
 .home-hero h1 .gradient-text { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 .home-hero p { font-size: 14px; color: var(--text-secondary); max-width: 350px; margin: 0 auto; position: relative; z-index: 1; }
-
-.top-support-banner {
-margin: 0 20px 20px;
-padding: 14px 18px;
-background: linear-gradient(135deg, rgba(37, 211, 102, 0.15) 0%, rgba(18, 140, 126, 0.15) 100%);
-border: 1px solid rgba(37, 211, 102, 0.3);
-border-radius: 16px;
-display: flex;
-align-items: center;
-gap: 12px;
-cursor: pointer;
-text-decoration: none;
-color: inherit;
-transition: all 0.3s ease;
-position: relative;
-overflow: hidden;
-}
-.top-support-banner::before {
-content: ''; position: absolute; top: -50%; right: -20%;
-width: 150px; height: 150px;
-background: radial-gradient(circle, rgba(37, 211, 102, 0.2) 0%, transparent 70%);
-pointer-events: none;
-}
-.top-support-banner:hover { transform: translateY(-2px); border-color: rgba(37, 211, 102, 0.5); box-shadow: 0 8px 24px rgba(37, 211, 102, 0.2); }
-.top-support-icon {
-width: 44px; height: 44px; flex-shrink: 0;
-background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
-border-radius: 12px;
-display: flex; align-items: center; justify-content: center;
-color: white; font-size: 20px;
-box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
-position: relative; z-index: 1;
-}
-.top-support-text { flex: 1; position: relative; z-index: 1; }
-.top-support-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
-.top-support-subtitle { font-size: 11px; color: var(--text-secondary); }
-.top-support-arrow { color: #25D366; font-size: 16px; position: relative; z-index: 1; }
 
 .search-bar { padding: 0 20px 16px; position: sticky; top: 68px; z-index: 50; background: rgba(7, 11, 10, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
 .search-input-wrapper { position: relative; }
@@ -482,6 +419,32 @@ letter-spacing: 0.5px;
 .footer { padding: 30px 20px 20px; text-align: center; border-top: 1px solid var(--border-color); margin-top: 20px; }
 .footer-text { color: var(--text-muted); font-size: 12px; margin-bottom: 8px; }
 .footer-brand { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; }
+
+/* Floating WhatsApp Button */
+.floating-whatsapp {
+position: fixed;
+bottom: 100px;
+right: 20px;
+width: 56px;
+height: 56px;
+background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+color: white;
+font-size: 28px;
+box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+cursor: pointer;
+z-index: 99;
+transition: all 0.3s ease;
+text-decoration: none;
+}
+.floating-whatsapp:hover {
+transform: scale(1.1);
+box-shadow: 0 6px 24px rgba(37, 211, 102, 0.6);
+}
+
 @media (max-width: 480px) { .container { max-width: 100%; } .bottom-nav { max-width: 100%; } }
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -553,16 +516,36 @@ letter-spacing: 0.5px;
 <label class="input-label"><i class="fab fa-whatsapp"></i> WhatsApp Number <span class="required-star">*</span></label>
 <div class="phone-input-group">
 <select class="country-code-select" id="countryCode" required>
-<option value="+880">🇧🇩 +880</option><option value="+91">🇮🇳 +91</option><option value="+1">🇺🇸 +1</option>
-<option value="+44">🇬🇧 +44</option><option value="+61">🇦🇺 +61</option><option value="+81">🇯🇵 +81</option>
-<option value="+86">🇨🇳 +86</option><option value="+971">🇦🇪 +971</option><option value="+966">🇸🇦 +966</option>
-<option value="+60">🇲🇾 +60</option><option value="+65">🇸🇬 +65</option><option value="+92">🇵🇰 +92</option>
-<option value="+94">🇱🇰 +94</option><option value="+977">🇳🇵 +977</option><option value="+62">🇮🇩 +62</option>
-<option value="+63">🇵🇭 +63</option><option value="+66">🇹🇭 +66</option><option value="+84">🇻🇳 +84</option>
-<option value="+20">🇪🇬 +20</option><option value="+234">🇳🇬 +234</option><option value="+27">🇿🇦 +27</option>
-<option value="+49">🇩🇪 +49</option><option value="+33">🇫🇷 +33</option><option value="+39">🇮🇹 +39</option>
-<option value="+34">🇪🇸 +34</option><option value="+7">🇷🇺 +7</option><option value="+82">🇰🇷 +82</option>
-<option value="+55">🇧🇷 +55</option><option value="+52">🇲🇽 +52</option><option value="+90">🇹🇷 +90</option>
+<option value="+880">🇧🇩 +880</option>
+<option value="+91">🇮🇳 +91</option>
+<option value="+1">🇺🇸 +1</option>
+<option value="+44">🇬🇧 +44</option>
+<option value="+61">🇦🇺 +61</option>
+<option value="+81">🇯🇵 +81</option>
+<option value="+86">🇨🇳 +86</option>
+<option value="+971">🇦🇪 +971</option>
+<option value="+966">🇸 +966</option>
+<option value="+60">🇲🇾 +60</option>
+<option value="+65">🇸🇬 +65</option>
+<option value="+92">🇵🇰 +92</option>
+<option value="+94">🇱🇰 +94</option>
+<option value="+977">🇳🇵 +977</option>
+<option value="+62">🇮🇩 +62</option>
+<option value="+63">🇵🇭 +63</option>
+<option value="+66">🇹🇭 +66</option>
+<option value="+84">🇻🇳 +84</option>
+<option value="+20">🇪🇬 +20</option>
+<option value="+234">🇳🇬 +234</option>
+<option value="+27">🇿🇦 +27</option>
+<option value="+49">🇩🇪 +49</option>
+<option value="+33">🇫🇷 +33</option>
+<option value="+39">🇮🇹 +39</option>
+<option value="+34">🇪🇸 +34</option>
+<option value="+7">🇷 +7</option>
+<option value="+82">🇰🇷 +82</option>
+<option value="+55">🇧🇷 +55</option>
+<option value="+52">🇲🇽 +52</option>
+<option value="+90">🇹🇷 +90</option>
 </select>
 <input type="tel" class="input-field" id="signupWhatsapp" placeholder="1XXXXXXXXX" required pattern="[0-9]{6,15}">
 </div>
@@ -611,10 +594,6 @@ letter-spacing: 0.5px;
 <span class="logo-text">Skill 7C</span>
 </div>
 <div class="header-actions">
-<a href="https://wa.me/8801775792780" target="_blank" class="support-header-btn" title="Contact Admin">
-<span class="pulse-ring"></span>
-<i class="fab fa-whatsapp"></i>
-</a>
 <button class="logout-btn" id="logoutBtn" onclick="logout()" title="Logout">
 <i class="fas fa-sign-out-alt"></i>
 </button>
@@ -630,15 +609,6 @@ letter-spacing: 0.5px;
 <p>Connect with talented graphic designers for your next project</p>
 </div>
 
-<a href="https://wa.me/8801775792780" target="_blank" class="top-support-banner">
-<div class="top-support-icon"><i class="fab fa-whatsapp"></i></div>
-<div class="top-support-text">
-<div class="top-support-title">Need a Designer? Chat with Admin</div>
-<div class="top-support-subtitle">Get quick help • 24/7 Available</div>
-</div>
-<i class="fas fa-arrow-right top-support-arrow"></i>
-</a>
-
 <div class="search-bar">
 <div class="search-input-wrapper">
 <i class="fas fa-search"></i>
@@ -652,6 +622,7 @@ letter-spacing: 0.5px;
 <button class="category-chip" onclick="filterByCategory('Thumbnail', this)">Thumbnail</button>
 <button class="category-chip" onclick="filterByCategory('UI/UX', this)">UI/UX</button>
 <button class="category-chip" onclick="filterByCategory('Illustration', this)">Illustration</button>
+<button class="category-chip" onclick="filterByCategory('Other', this)">Other</button>
 </div>
 <div class="freelancer-grid" id="freelancerGrid"></div>
 
@@ -668,6 +639,11 @@ letter-spacing: 0.5px;
 <div class="footer-text">Premium Portfolio Platform for Designers</div>
 </div>
 </div>
+
+<!-- Floating WhatsApp Button -->
+<a href="https://wa.me/8801775792780" target="_blank" class="floating-whatsapp" title="Contact Admin">
+<i class="fab fa-whatsapp"></i>
+</a>
 
 <!-- FREELANCER PROFILE SCREEN -->
 <div id="freelancerProfileScreen" class="screen hidden">
@@ -771,8 +747,13 @@ letter-spacing: 0.5px;
 <div class="input-group">
 <label class="input-label">Category</label>
 <select class="input-field" id="projectCategory">
-<option>Logo Design</option><option>Banner Design</option><option>Thumbnail</option>
-<option>UI/UX Design</option><option>Illustration</option><option>Social Media Post</option>
+<option>Logo Design</option>
+<option>Banner Design</option>
+<option>Thumbnail</option>
+<option>UI/UX Design</option>
+<option>Illustration</option>
+<option>Social Media Post</option>
+<option>Other</option>
 </select>
 </div>
 <div class="input-group">
@@ -947,7 +928,7 @@ setupPublicListeners();
 handleURLRouting();
 });
 
-// ============ 🔥 FIXED URL ROUTING (Hash-based for GitHub Pages) ============
+// ============ URL ROUTING (Hash-based for GitHub Pages) ============
 function handleURLRouting() {
 // Check hash first (works on GitHub Pages)
 const hash = window.location.hash;
@@ -1014,6 +995,7 @@ console.error('Freelancers listener error:', error);
 });
 
 unsubscribeProjects = db.collection('projects')
+.where('status', '==', 'approved')
 .onSnapshot((snapshot) => {
 allProjects = [];
 snapshot.forEach(doc => {
@@ -1432,7 +1414,7 @@ hideLoading();
 }
 }
 
-// ============ 🔥 FIXED LIKE SYSTEM ============
+// ============ LIKE SYSTEM ============
 async function toggleLike(projectId) {
 const project = allProjects.find(p => p.id === projectId);
 if (!project) {
@@ -1889,7 +1871,7 @@ document.body.style.overflow = '';
 currentModalProjectId = null;
 }
 
-// ============ 🔥 FIXED SHARE (Hash-based URLs) ============
+// ============ SHARE ============
 function shareOwnProfile() {
 if (!currentUserData) return;
 const baseUrl = window.location.origin + window.location.pathname;
